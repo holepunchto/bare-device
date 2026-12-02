@@ -61,7 +61,7 @@
     "bare-os": "^3.9.3",
     "bare-path": "^3.1.2",
     "bare-stream": "^2.13.4",
-    "bare-subprocess": "^6.2.0"
+    "bare-subprocess": "^6.2.3"
   },
   "optionalDependencies": {
     "bare-apk": "^0.2.0"
