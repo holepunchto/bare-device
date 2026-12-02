@@ -9,12 +9,16 @@ exports.SimulatorDevice = SimulatorDevice
 exports.IOSDevice = IOSDevice
 exports.AndroidDevice = AndroidDevice
 
+exports.requirements = require('./lib/requirements')
+
 exports.devices = async function devices() {
   return [new LocalDevice(), ...(await simulators()), ...(await iphones()), ...(await androids())]
 }
 
 exports.find = async function find(opts = {}) {
   const { platform = os.platform(), name = null } = opts
+
+  if (typeof name === 'object' && name !== null) return name
 
   const candidates = (await list(platform)).filter((device) => device.platform === platform)
 

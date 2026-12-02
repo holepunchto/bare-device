@@ -39,10 +39,11 @@ interface Device {
   spawn(executable: string, args?: string[], opts?: SpawnOptions): Promise<DeviceProcess>
 
   /**
-   * Make `port` on this machine reachable as `port` on the device. Nothing is needed for a device
-   * that shares the network of this machine.
+   * Make `port` on this machine reachable as `port` on the device, and resolve with the address the
+   * device reaches it at. That is `127.0.0.1` where the port is forwarded or the network is shared,
+   * and the local network address of this machine for an iOS device.
    */
-  reverse(port: number): Promise<void>
+  reverse(port: number): Promise<string>
 }
 
 /** A device that apps can be installed on and launched. */
@@ -65,7 +66,15 @@ interface AppDevice extends Device {
    */
   launch(
     app: string,
-    opts?: { args?: string[]; activate?: boolean } & SpawnOptions
+    opts?: {
+      args?: string[]
+      activate?: boolean
+      /**
+       * Leave out the lines of output that match any of these. On Android, what the platform logs
+       * for every app, such as its garbage collector starting, is always left out.
+       */
+      ignore?: RegExp[]
+    } & SpawnOptions
   ): Promise<DeviceProcess>
 }
 
@@ -99,7 +108,8 @@ declare class SimulatorDevice {
 
 /**
  * An iPhone or iPad paired with this machine. Only apps can be run on it, and only when it is
- * reachable, so `spawn()` and `reverse()` reject. The app's standard streams are bridged by
+ * reachable, so `spawn()` rejects. It reaches this machine over the local network, so the two must
+ * share one. The app's standard streams are bridged by
  * `devicectl`, and stopping the app stops the bridge.
  */
 interface IOSDevice extends AppDevice {
@@ -129,15 +139,35 @@ declare class AndroidDevice {
   static list(): Promise<AndroidDevice[]>
 }
 
+/** Something that using devices from this machine depends on. */
+interface Requirement {
+  /** The platform it is needed for, such as `ios` or `android`. */
+  platform: string
+  /** Whether this machine has it. */
+  met: boolean
+  /** What this machine has, or what it lacks and what that prevents. */
+  message: string
+}
+
+/**
+ * What using devices from this machine depends on, such as the tools that reach them, and whether
+ * this machine has it.
+ */
+declare function requirements(): Promise<Requirement[]>
+
 /** Every device that can be used from this machine, this machine first. */
 declare function devices(): Promise<Device[]>
 
 /**
  * Find a device for `platform`, which defaults to this machine's. A `name` picks a device by name,
- * preferring an exact match. Without one, the first device that is already running is picked. For
- * `ios`, the newest iPhone simulator is picked if none is running, and is booted when first used.
+ * preferring an exact match, and a device given in its place is used as it is. Without one, the
+ * first device that is already running is picked. For `ios`, the newest iPhone simulator is picked
+ * if none is running, and is booted when first used.
  */
-declare function find(opts?: { platform?: string; name?: string | null }): Promise<Device>
+declare function find<T extends Device = Device>(opts?: {
+  platform?: string
+  name?: T | string | null
+}): Promise<T>
 
 export {
   AndroidDevice,
@@ -147,7 +177,9 @@ export {
   IOSDevice,
   LocalDevice,
   SimulatorDevice,
+  Requirement,
   SpawnOptions,
   devices,
-  find
+  find,
+  requirements
 }
