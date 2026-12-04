@@ -19,7 +19,11 @@ await device.install('out/App.app')
 
 const app = await device.launch('out/App.app')
 
-app.stdout.on('data', (data) => console.log(data.toString()))
+app.on('stdout', (line) => console.log(line))
+
+// Or pipe it somewhere:
+
+app.stderr.pipe(fs.createWriteStream('app.log'))
 
 await app.close()
 ```
