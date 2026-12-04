@@ -1,17 +1,32 @@
-import { Subprocess } from 'bare-subprocess'
-
-type Readable = NonNullable<Subprocess['stdout']>
+import EventEmitter from 'bare-events'
+import { Readable } from 'bare-stream'
 
 type IO = 'inherit' | 'pipe' | 'ignore'
 
-/** A running process on a device, seen from this machine. */
-interface DeviceProcess {
-  /** What the process writes to its standard output, or `null` if it is not piped. */
+interface DeviceProcessEvents {
+  /** A line the process wrote to its standard output, if it is piped. */
+  stdout: [line: string]
+  /** A line the process wrote to its standard error, if it is piped. */
+  stderr: [line: string]
+}
+
+/**
+ * A running process on a device, seen from this machine. Piped output is emitted line by line, and
+ * can also be read as a stream. The lines of an output are held until something takes them, and
+ * then go to everything that took them in the same tick.
+ */
+interface DeviceProcess extends EventEmitter<DeviceProcessEvents> {
+  /**
+   * What the process writes to its standard output, as lines that each end in `\n`, or `null` if it
+   * is not piped. Made the first time it is read.
+   */
   readonly stdout: Readable | null
-  /** What the process writes to its standard error, or `null` if it is not piped. */
+  /** As `stdout`, for standard error. */
   readonly stderr: Readable | null
   /** Resolves when the process this machine runs for it exits. */
   readonly exited: Promise<{ code: number | null; signal: string | null }>
+  /** Resolves when the process has no more output, which can be after it exits. */
+  readonly ended: Promise<void>
 
   /** Stop the process, and resolve once it has stopped and been cleaned up after. */
   close(): Promise<void>

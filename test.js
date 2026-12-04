@@ -10,16 +10,53 @@ test('spawn with env', async (t) => {
     env: { BARE_DEVICE_TEST: 'spawn' }
   })
 
-  let output = ''
+  const output = []
 
-  process.stdout.on('data', (data) => {
-    output += data
-  })
+  process.on('stdout', (line) => output.push(line))
 
   const { code } = await process.exited
 
+  await process.ended
+
   t.is(code, 0)
-  t.is(output.trim(), 'spawn')
+  t.alike(output, ['spawn'])
+})
+
+test('output is kept line by line until something listens', async (t) => {
+  const device = await find()
+
+  const process = await device.spawn(Bare.argv[0], [path.join(__dirname, 'test/fixtures/print.js')])
+
+  await process.exited
+
+  const stdout = []
+  const stderr = []
+
+  process.on('stdout', (line) => stdout.push(line)).on('stderr', (line) => stderr.push(line))
+
+  await process.ended
+
+  t.alike(stdout, ['one', 'two'])
+  t.alike(stderr, ['three'])
+})
+
+test('output can be read as a stream and as lines at once', async (t) => {
+  const device = await find()
+
+  const process = await device.spawn(Bare.argv[0], [path.join(__dirname, 'test/fixtures/print.js')])
+
+  await process.exited
+
+  const piped = []
+  const lines = []
+
+  process.stdout.on('data', (data) => piped.push(data))
+  process.on('stdout', (line) => lines.push(line))
+
+  await new Promise((resolve) => process.stdout.on('end', resolve))
+
+  t.is(Buffer.concat(piped).toString(), 'one\ntwo\n')
+  t.alike(lines, ['one', 'two'])
 })
 
 test('requirements report a missing adb rather than failing', async (t) => {
