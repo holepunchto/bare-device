@@ -28,6 +28,7 @@ exports.find = async function find(opts = {}) {
     const query = name.toLowerCase()
 
     const device =
+      candidates.find((device) => device.id.toLowerCase() === query) ||
       candidates.find((device) => device.name.toLowerCase() === query) ||
       candidates.find((device) => device.name.toLowerCase().includes(query))
 
