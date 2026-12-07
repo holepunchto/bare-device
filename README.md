@@ -54,6 +54,8 @@ On Linux, an app launched without a display, such as on a CI runner, is given a 
 
 On Android, Bare writes `console` output to logcat rather than to standard output, from which what Android logs for every app, such as its garbage collector starting, is left out. Other lines can be left out on any device with `launch(app, { ignore: [/pattern/] })`. An app that needs runtime permissions can be installed with `install(app, { grant: true })`, which grants them up front so the app never has to ask.
 
+On Android, `launch(app, { args })` sends the arguments as a JSON array in the string extra `to.holepunch.bare.extra.ARGS` of the intent that starts the app, which the runtime of <https://github.com/holepunchto/bare-ndk> passes on to Bare.
+
 To see what this machine is missing for the devices it should reach, such as Xcode for iOS or `adb` for Android, list its requirements:
 
 ```js
