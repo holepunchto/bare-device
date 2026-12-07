@@ -174,8 +174,9 @@ declare function requirements(): Promise<Requirement[]>
 declare function devices(): Promise<Device[]>
 
 /**
- * Find a device for `platform`, which defaults to this machine's. A `name` picks a device by name,
- * preferring an exact match, and a device given in its place is used as it is. Without one, the
+ * Find a device for `platform`, which defaults to this machine's. A `name` picks a device by its
+ * `id`, or else by name, preferring an exact match, and a device given in its place is used as it
+ * is. Without one, the
  * first device that is already running is picked. For `ios`, the newest iPhone simulator is picked
  * if none is running, and is booted when first used.
  */

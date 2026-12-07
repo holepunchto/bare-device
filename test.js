@@ -84,3 +84,9 @@ test('find returns a device given as the name', async (t) => {
 
   t.is(await find({ platform: 'android', name: device }), device)
 })
+
+test('find matches a device by its id', async (t) => {
+  const device = await find()
+
+  t.is((await find({ name: device.id })).id, device.id)
+})

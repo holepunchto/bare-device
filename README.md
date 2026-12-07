@@ -44,7 +44,7 @@ await process.close()
 
 Both take `env`, environment variables to set for the process on top of those it gets anyway, such as the ones `bare-make test env` prints.
 
-A device can also be given as the `name`, in which case `find()` returns it as it is, so that a module can take either from its caller. Without a `name`, `find()` picks a device that is already running. On iOS, a booted simulator is picked before a paired iPhone, and the newest iPhone simulator is picked if none is running, such as on a CI runner, and is booted when it is first used.
+The `name` also matches the `id` of a device, such as the serial number that `adb devices` lists, which tells apart devices that share a name. A device can also be given as the `name`, in which case `find()` returns it as it is, so that a module can take either from its caller. Without a `name`, `find()` picks a device that is already running. On iOS, a booted simulator is picked before a paired iPhone, and the newest iPhone simulator is picked if none is running, such as on a CI runner, and is booted when it is first used.
 
 An iPhone has to be paired with this machine, with developer mode on, and reachable over USB or the local network. The app has to be signed for it. Only apps can be run on an iPhone, so `spawn()` is not available.
 
